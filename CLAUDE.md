@@ -96,6 +96,7 @@ The `scripts/build/generate_slides.js` tool:
 - `database/history.json` - Festival history data
 - `database/info-sections.json` - Info page content
 - `scripts/components/load-from-sheet.js` - Google Sheets integration for dynamic content loading
+- **Indholdet styres nu fra vagtsystemet** (admin → programmet Hjemmeside på frivillig.rudmefestival.dk). `scripts/components/data-source.js` giver `rudmeFetch('database/<navn>.json')`, som først henter fra `https://frivillig.rudmefestival.dk/api/hjemmeside/<navn>` og falder tilbage på filen i `database/`. Billeder uploadet i systemet er fulde adresser (brug `rudmeImage(værdi, mappe)`). Forsidens galleri bygges i browseren ud fra `pictures`; billederne i index.html er reserven. Test lokalt mod en lokal server med `localStorage.setItem('rudmeApi', 'http://localhost:3000/api/hjemmeside/')`.
 
 ### Test
 

@@ -15,7 +15,7 @@
 
     async function loadAboutContent() {
         try {
-            const response = await fetch('database/om.json');
+            const response = await rudmeFetch('database/om.json');
             if (!response.ok) throw new Error('Failed to load om.json');
             const data = await response.json();
 
@@ -35,7 +35,7 @@
     // Single fetch for history.json, used by both roller and stats graph
     async function loadHistoryData() {
         try {
-            const response = await fetch('database/history.json');
+            const response = await rudmeFetch('database/history.json');
             historyData = await response.json();
 
             createHistoryRoller(historyData);

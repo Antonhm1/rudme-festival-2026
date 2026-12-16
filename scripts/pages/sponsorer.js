@@ -8,7 +8,7 @@
         if (!grid) return;
 
         try {
-            const resp = await fetch('database/sponsors.json');
+            const resp = await rudmeFetch('database/sponsors.json');
             if (!resp.ok) throw new Error('Could not load sponsors.json');
             const sponsors = await resp.json();
 
@@ -22,7 +22,7 @@
                 card.className = 'sponsor-card';
 
                 const img = document.createElement('img');
-                img.src = FOLDER + sponsor.file;
+                img.src = window.rudmeImage(sponsor.file, FOLDER);
                 img.alt = sponsor.name;
                 img.loading = 'lazy';
 

@@ -7,7 +7,7 @@
 
     async function init() {
         try {
-            const response = await fetch('database/info-sections.json');
+            const response = await rudmeFetch('database/info-sections.json');
             const data = await response.json();
 
             generateInfoBoxes(data.sections);
@@ -86,7 +86,7 @@
         if (!grid) return;
 
         try {
-            const response = await fetch('database/documents.json');
+            const response = await rudmeFetch('database/documents.json');
             const documents = await response.json();
 
             documents.forEach(doc => {

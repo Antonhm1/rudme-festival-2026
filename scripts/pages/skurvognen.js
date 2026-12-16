@@ -39,7 +39,7 @@ let eventsData = [];
 async function loadSkurvognenData() {
     // Load about content
     try {
-        const resp = await fetch('database/skurvognen-om.json', { cache: 'no-store' });
+        const resp = await rudmeFetch('database/skurvognen-om.json', { cache: 'no-store' });
         if (resp.ok) {
             const about = await resp.json();
             const sub = document.getElementById('skurvognen-subheading');
@@ -75,16 +75,14 @@ async function loadSkurvognenData() {
 
     // Load events
     try {
-        const resp = await fetch('database/skurvognen-events.json', { cache: 'no-store' });
+        const resp = await rudmeFetch('database/skurvognen-events.json', { cache: 'no-store' });
         if (resp.ok) {
             const events = await resp.json();
             if (Array.isArray(events) && events.length > 0) {
                 // Prepend image path if not already included
                 eventsData = events.map(event => ({
                     ...event,
-                    image: event.image && !event.image.startsWith('pictures/')
-                        ? `pictures/Skurvognen/${event.image}`
-                        : event.image
+                    image: window.rudmeImage(event.image, 'pictures/Skurvognen/')
                 }));
             } else {
                 eventsData = defaultEvents;

@@ -23,7 +23,7 @@
 
     async function loadSections() {
         try {
-            const response = await fetch('database/rudme-lejr-info.json', { cache: 'no-store' });
+            const response = await rudmeFetch('database/rudme-lejr-info.json', { cache: 'no-store' });
             if (!response.ok) throw new Error('Network response not ok ' + response.status);
             const data = await response.json();
 
@@ -68,7 +68,7 @@
             const grid = document.getElementById(gridId);
             if (!grid) return;
 
-            const response = await fetch(url, { cache: 'no-store' });
+            const response = await rudmeFetch(url, { cache: 'no-store' });
             if (!response.ok) throw new Error('Network response not ok ' + response.status);
             const data = await response.json();
 

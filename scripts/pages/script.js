@@ -662,11 +662,46 @@
         initLogo(logoContainer, dateText, bgColorForIndex);
     }
 
-    // ── Bootstrap ───────────────────────────────────────────────────
-    shuffleGallerySlides();
-    if (document.getElementById('custom-select')) {
-        attachBehaviors();
-    } else {
-        document.addEventListener('header-inserted', attachBehaviors);
+    // ── Billederne fra systemet (Hjemmeside → Forside) ──────────────
+    // index.html har billederne fra sidste build som reserve; findes der nyere i systemet, erstattes de.
+    async function loadGallerySlides() {
+        const g = document.getElementById('gallery');
+        if (!g || typeof window.rudmeFetch !== 'function') return;
+        try {
+            const res = await window.rudmeFetch('database/pictures.json');
+            if (!res.ok) return;
+            const data = await res.json();
+            const pics = Array.isArray(data && data.pictures) ? data.pictures : [];
+            if (!pics.length) return;
+            g.innerHTML = '';
+            pics.forEach(p => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.style.backgroundColor = p.color || '#cccccc';
+                slide.dataset.location = p.location || '';
+                slide.dataset.photographer = p.photographer || '';
+                slide.dataset.mobileCrop = String(Math.round(((p.mobileCrop || 5) - 1) * (100 / 9)));
+                const img = document.createElement('img');
+                img.src = /^(https?:)?\/\//i.test(p.filename) || p.filename.indexOf('/') !== -1
+                    ? p.filename
+                    : 'pictures/Forsiden/' + encodeURIComponent(p.filename);
+                img.alt = (p.description || p.filename).replace(/[\-_.# ]+$/g, '').trim();
+                slide.appendChild(img);
+                g.appendChild(slide);
+            });
+        } catch (e) {
+            console.warn('Galleriet: bruger billederne i index.html', e);
+        }
     }
+
+    // ── Bootstrap ───────────────────────────────────────────────────
+    const slidesReady = document.getElementById('gallery') ? loadGallerySlides() : Promise.resolve();
+    slidesReady.then(() => {
+        shuffleGallerySlides();
+        if (document.getElementById('custom-select')) {
+            attachBehaviors();
+        } else {
+            document.addEventListener('header-inserted', attachBehaviors);
+        }
+    });
 })();

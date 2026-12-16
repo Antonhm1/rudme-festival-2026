@@ -555,7 +555,7 @@ function shuffleArray(array) {
 }
 
 function loadArtists() {
-    fetch('database/artists.json')
+    rudmeFetch('database/artists.json')
         .then(r => r.ok ? r.json() : Promise.reject(new Error('Failed to fetch')))
         .then(data => {
             // Shuffle artists so they appear in random order each page load
@@ -609,6 +609,38 @@ function loadArtists() {
                 title.className = 'box-title';
                 title.textContent = a.name || '';
                 box.appendChild(title);
+
+                // Spilletid (fra Produktion) og sociale medier – nederst til venstre
+                const meta = document.createElement('div');
+                meta.className = 'box-meta';
+                const perf = Array.isArray(a.performances) ? a.performances : [];
+                if (perf.length || a.time) {
+                    const time = document.createElement('div');
+                    time.className = 'box-time';
+                    time.textContent = perf.length
+                        ? perf.map(p => {
+                            const t = d => new Date(d).toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen' }).replace('.', ':');
+                            return [p.dayName, t(p.start), p.stage].filter(Boolean).join(' · ');
+                        }).join(' / ')
+                        : a.time;
+                    meta.appendChild(time);
+                }
+                const links = [['instagram', 'Instagram'], ['facebook', 'Facebook']].filter(([k]) => a[k] && /^https?:\/\//i.test(a[k]));
+                if (links.length) {
+                    const row = document.createElement('div');
+                    row.className = 'box-links';
+                    links.forEach(([k, label]) => {
+                        const link = document.createElement('a');
+                        link.href = a[k];
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        link.textContent = label;
+                        link.addEventListener('click', e => e.stopPropagation());
+                        row.appendChild(link);
+                    });
+                    meta.appendChild(row);
+                }
+                if (meta.childNodes.length) box.appendChild(meta);
 
                 const scroll = document.createElement('div');
                 scroll.className = 'box-scroll';

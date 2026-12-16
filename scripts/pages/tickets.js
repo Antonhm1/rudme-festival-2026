@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!statusEl && !buyButton) return;
 
         try {
-            const response = await fetch('database/tickets.json', { cache: 'no-store' });
+            const response = await rudmeFetch('database/tickets.json', { cache: 'no-store' });
             if (!response.ok) throw new Error('Network response not ok ' + response.status);
             const data = await response.json();
 
