@@ -732,3 +732,105 @@ top: -3px;
         width: calc(100vw - (var(--gallery-left) * 2));
     }
 }
+
+/* ── Juleslide: to klip-selv julekugler med downloadknapper ── */
+.slide.jule-slide {
+    flex-direction: column;
+    gap: clamp(16px, 3vh, 32px);
+    /* plads til logoet foroven og scrollbar-boksen forneden */
+    padding: 140px clamp(12px, 4vw, 60px) 110px;
+    box-sizing: border-box;
+}
+
+.jule-items {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: clamp(16px, 4vw, 64px);
+}
+
+.jule-item {
+    margin: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 42%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+/* klik på arket åbner PDF'en */
+.jule-preview {
+    display: flex;
+    justify-content: center;
+    min-height: 0;
+    max-width: 100%;
+    max-height: calc(100% - 60px);
+    cursor: zoom-in;
+    transition: transform 0.15s;
+}
+
+.jule-preview:hover,
+.jule-preview:focus-visible {
+    transform: scale(1.02);
+}
+
+.slide.jule-slide .jule-preview img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.jule-download {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #fff;
+    color: #C8102E;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+}
+
+.jule-download:hover,
+.jule-download:focus-visible {
+    background: #1a1a1a;
+    color: #fff;
+}
+
+@media (max-width: 800px) {
+    .slide.jule-slide {
+        padding: 140px 8px 130px;
+    }
+    .jule-items {
+        gap: 12px;
+    }
+    /* to lige store kolonner, så ark og knapper står på linje */
+    .jule-item {
+        flex: 1 1 0;
+        max-width: none;
+    }
+    .jule-download {
+        padding: 8px 12px;
+        font-size: 14px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    /* navnet står allerede på arket – kort knaptekst, så begge knapper er ens */
+    .jule-download-name {
+        display: none;
+    }
+    .jule-preview {
+        max-height: calc(100% - 80px);
+    }
+}

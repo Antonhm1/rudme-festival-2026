@@ -45,11 +45,13 @@
     function shuffleGallerySlides() {
         const g = document.getElementById('gallery');
         if (!g) return;
-        const els = Array.from(g.querySelectorAll('.slide'));
+        // Faste slides (fx juleslidet) bliver forrest; resten blandes
+        const pinned = Array.from(g.querySelectorAll('.slide.pinned-first'));
+        const els = Array.from(g.querySelectorAll('.slide:not(.pinned-first)'));
         if (els.length <= 1) return;
         shuffleArray(els);
         els.forEach(s => g.appendChild(s));
-        els.forEach((s, i) => {
+        pinned.concat(els).forEach((s, i) => {
             const bg = s.style.backgroundColor;
             if (bg) document.documentElement.style.setProperty(`--bg-color-${i + 1}`, bg);
         });
@@ -131,7 +133,8 @@
         const isIndex = filename === '' || filename === 'index.html';
         if (!isIndex) return;
 
-        const initial = bgColorForIndex(0) || '#FEAD47';
+        const firstSlide = document.querySelector('#gallery .slide');
+        const initial = (firstSlide && firstSlide.dataset.logoColor) || bgColorForIndex(0) || '#FEAD47';
         logoContainer.style.color = initial;
         if (dateText) dateText.style.color = initial;
         document.documentElement.style.setProperty('--current-bg', initial);
@@ -236,7 +239,7 @@
             const descEl = thumb.querySelector('.thumb-description');
             const locEl = thumb.querySelector('.thumb-location');
             const photoEl = thumb.querySelector('.thumb-photographer');
-            if (descEl) descEl.textContent = (img && img.alt) ? img.alt : '';
+            if (descEl) descEl.textContent = (current && current.dataset.description) || ((img && img.alt) ? img.alt : '');
             if (locEl) locEl.textContent = current ? (current.dataset.location || '') : '';
             if (photoEl) photoEl.textContent = current && current.dataset.photographer ? `foto: ${current.dataset.photographer}` : '';
         }
@@ -253,8 +256,9 @@
                 return;
             }
 
-            const viewportCenter = gallery.scrollLeft + gallery.clientWidth / 2;
-            const centers = slides.map(s => s.offsetLeft + s.offsetWidth / 2);
+            // Brug slidenes venstrekant (snap-punktet), så en slide i ro får præcis sin egen farve
+            const viewportCenter = gallery.scrollLeft;
+            const centers = slides.map(s => s.offsetLeft);
 
             let j = 0;
             for (let i = 0; i < centers.length - 1; i++) {
@@ -269,7 +273,9 @@
             const blended = lerpColor(ca, cb, t);
 
             document.body.style.background = blended;
-            setLogoColor(blended);
+            // Slides kan give logo/dato en fast farve (data-logo-color), fx hvid på juleslidet
+            const la = slides[j].dataset.logoColor, lb = slides[j + 1].dataset.logoColor;
+            setLogoColor(la || lb ? lerpColor(parseRGB(la || bgColorForIndex(j)), parseRGB(lb || bgColorForIndex(j + 1)), t) : blended);
             setThumbColor(blended);
             document.documentElement.style.setProperty('--current-bg', blended);
 
@@ -328,23 +334,34 @@
                 goToSlide(next);
             }
 
+            // Slides kan selv bestemme hvor længe de vises (data-duration i ms)
+            function durationFor(i) {
+                const d = slides[i] ? parseInt(slides[i].dataset.duration, 10) : NaN;
+                return d > 0 ? d : INTERVAL;
+            }
+
+            function schedule(delay) {
+                timer = setTimeout(() => {
+                    isFirst = false;
+                    advance();
+                    schedule(durationFor(currentIdx));
+                }, delay);
+            }
+
             function start() {
                 stop();
                 if (!gallery || slides.length <= 1) return;
                 currentIdx = currentSlideIndex();
+                const custom = slides[currentIdx] && slides[currentIdx].dataset.duration;
                 if (isFirst) {
-                    timer = setTimeout(() => {
-                        advance();
-                        isFirst = false;
-                        timer = setInterval(advance, INTERVAL);
-                    }, FIRST_DELAY);
+                    schedule(custom ? durationFor(currentIdx) : FIRST_DELAY);
                 } else {
-                    timer = setInterval(advance, INTERVAL);
+                    schedule(durationFor(currentIdx));
                 }
             }
 
             function stop() {
-                if (timer) { clearTimeout(timer); clearInterval(timer); timer = null; }
+                if (timer) { clearTimeout(timer); timer = null; }
             }
 
             function pauseAndResume() {
@@ -694,9 +711,43 @@
         }
     }
 
+    // ── Juleslide: klip-selv julepynt (altid første slide) ──────────
+    const JULEPYNT = {
+        color: '#C8102E',
+        duration: 12000, // ms før den skifter videre
+        items: [
+            { title: 'Dotten julekugle', web: 'pictures/julepynt/dotten-julekugle-web.jpg', pdf: 'pictures/julepynt/dotten-julekugle.pdf', file: 'pictures/julepynt/dotten-julekugle.jpg', download: 'Rudme-Dotten-julekugle.jpg' },
+            { title: 'Dansker Bomb julekugle', web: 'pictures/julepynt/dansker-bomb-julekugle-web.jpg', pdf: 'pictures/julepynt/dansker-bomb-julekugle.pdf', file: 'pictures/julepynt/dansker-bomb-julekugle.jpg', download: 'Rudme-Dansker-Bomb-julekugle.jpg' }
+        ]
+    };
+
+    function insertJuleSlide() {
+        const g = document.getElementById('gallery');
+        if (!g) return;
+        const slide = document.createElement('div');
+        slide.className = 'slide jule-slide pinned-first';
+        slide.style.backgroundColor = JULEPYNT.color;
+        slide.dataset.duration = String(JULEPYNT.duration);
+        slide.dataset.description = 'Klip-selv julepynt';
+        slide.dataset.location = 'Glædelig jul fra Rudme Festival';
+        slide.dataset.logoColor = '#ffffff';
+        slide.innerHTML = `
+            <div class="jule-items">${JULEPYNT.items.map(it => `
+                <figure class="jule-item">
+                    <a class="jule-preview" href="${it.pdf}" target="_blank" rel="noopener" title="Åbn ${it.title} som PDF">
+                        <img src="${it.web}" alt="${it.title}">
+                    </a>
+                    <a class="jule-download" href="${it.file}" download="${it.download}" aria-label="Download ${it.title}">Download<span class="jule-download-name"> ${it.title.replace(' julekugle', '')}</span></a>
+                </figure>`).join('')}
+            </div>`;
+        g.insertBefore(slide, g.firstChild);
+        document.body.style.backgroundColor = JULEPYNT.color;
+    }
+
     // ── Bootstrap ───────────────────────────────────────────────────
     const slidesReady = document.getElementById('gallery') ? loadGallerySlides() : Promise.resolve();
     slidesReady.then(() => {
+        insertJuleSlide();
         shuffleGallerySlides();
         if (document.getElementById('custom-select')) {
             attachBehaviors();
