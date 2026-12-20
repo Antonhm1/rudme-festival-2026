@@ -716,8 +716,8 @@
         color: '#C8102E',
         duration: 12000, // ms før den skifter videre
         items: [
-            { title: 'Dotten julekugle', web: 'pictures/julepynt/dotten-julekugle-web.jpg', pdf: 'pictures/julepynt/dotten-julekugle.pdf', file: 'pictures/julepynt/dotten-julekugle.jpg', download: 'Rudme-Dotten-julekugle.jpg' },
-            { title: 'Dansker Bomb julekugle', web: 'pictures/julepynt/dansker-bomb-julekugle-web.jpg', pdf: 'pictures/julepynt/dansker-bomb-julekugle.pdf', file: 'pictures/julepynt/dansker-bomb-julekugle.jpg', download: 'Rudme-Dansker-Bomb-julekugle.jpg' }
+            { title: 'Dotten julekugle', web: 'pictures/julepynt/dotten-julekugle-web.jpg', pdf: 'pictures/julepynt/dotten-julekugle.pdf', download: 'Rudme-Dotten-julekugle.pdf' },
+            { title: 'Dansker Bomb julekugle', web: 'pictures/julepynt/dansker-bomb-julekugle-web.jpg', pdf: 'pictures/julepynt/dansker-bomb-julekugle.pdf', download: 'Rudme-Dansker-Bomb-julekugle.pdf' }
         ]
     };
 
@@ -737,7 +737,7 @@
                     <a class="jule-preview" href="${it.pdf}" target="_blank" rel="noopener" title="Åbn ${it.title} som PDF">
                         <img src="${it.web}" alt="${it.title}">
                     </a>
-                    <a class="jule-download" href="${it.file}" download="${it.download}" aria-label="Download ${it.title}">Download<span class="jule-download-name"> ${it.title.replace(' julekugle', '')}</span></a>
+                    <a class="jule-download" href="${it.pdf}" download="${it.download}" aria-label="Download ${it.title}">Download<span class="jule-download-name"> ${it.title.replace(' julekugle', '')}</span></a>
                 </figure>`).join('')}
             </div>`;
         g.insertBefore(slide, g.firstChild);
