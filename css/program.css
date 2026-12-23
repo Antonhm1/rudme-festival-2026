@@ -361,3 +361,17 @@ html:not(.show-vertical-scrollbar) { scrollbar-color: transparent transparent; }
 @media (max-width: 800px) {
     .artist-box .box-meta { position: static; max-width: none; font-size: 14px; margin: 6px var(--box-inset, 14px) 0; }
 }
+
+/* Intet program endnu */
+.program-empty .program-main {
+    padding-bottom: 40px;
+}
+
+.program-coming {
+    grid-column: 1 / -1;
+    margin: 20vh auto;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+}

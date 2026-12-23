@@ -564,6 +564,16 @@ function loadArtists() {
             if (!grid) return;
             grid.innerHTML = '';
 
+            // Intet program endnu: vis en besked i stedet for en tom side
+            if (artists.length === 0) {
+                document.body.classList.add('program-empty');
+                const msg = document.createElement('p');
+                msg.className = 'program-coming';
+                msg.textContent = 'Programmet for næste festival kommer snart.';
+                grid.appendChild(msg);
+                return;
+            }
+
             // Set initial background color from first artist immediately
             if (artists.length > 0 && artists[0].color) {
                 document.body.style.backgroundColor = artists[0].color;
